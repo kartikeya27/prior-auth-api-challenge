@@ -183,3 +183,29 @@ Remaining work:
 - Dedicated test database isolation.
 
 Phase 4 regression verification: 71 tests passed.
+
+## Phase 5A - Reviewer queue and concurrent claims
+
+AI assistance:
+- Proposed PostgreSQL row-level locking.
+- Drafted reviewer queue and claim endpoints.
+- Generated candidate concurrency and security tests.
+- Suggested audit failure injection tests.
+
+Engineering decisions:
+- Use database locks instead of Python mutexes.
+- Validate workflow state after acquiring the lock.
+- Enforce reviewer conflict checks at claim time.
+- Persist reviewer assignment and audit atomically.
+
+Verified results:
+- 86 automated tests passed in 0.97 seconds.
+- Ruff linting and formatting checks passed.
+- Alembic reported no schema drift.
+- Concurrent claim regression test passed.
+- Audit failure rollback test passed.
+
+Remaining limitations:
+- Final decision workflow is not implemented yet.
+- Administrative reassignment remains pending.
+- Dedicated test database isolation remains pending.

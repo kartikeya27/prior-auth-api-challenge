@@ -5,6 +5,7 @@ from fastapi.responses import JSONResponse
 from app.identity import router as identity_router
 from app.member import router as member_router
 from app.provider import router as provider_router
+from app.reviewer import router as reviewer_router
 
 app = FastAPI(
     title="Prior Authorization API",
@@ -41,3 +42,5 @@ async def validation_exception_handler(
 app.include_router(identity_router)
 app.include_router(provider_router)
 app.include_router(member_router)
+
+app.include_router(reviewer_router)
