@@ -1,12 +1,21 @@
-from fastapi.testclient import TestClient
+import asyncio
+
+import httpx
 
 from app.main import app
 
-client = TestClient(app)
-
 
 def test_liveness_returns_ok() -> None:
-    response = client.get("/health/live")
+    async def check() -> None:
+        transport = httpx.ASGITransport(app=app)
 
-    assert response.status_code == 200
-    assert response.json() == {"status": "ok"}
+        async with httpx.AsyncClient(
+            transport=transport,
+            base_url="http://test",
+        ) as client:
+            response = await client.get("/health/live")
+
+        assert response.status_code == 200
+        assert response.json() == {"status": "ok"}
+
+    asyncio.run(check())
