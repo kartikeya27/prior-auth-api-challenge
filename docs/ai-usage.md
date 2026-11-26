@@ -144,3 +144,42 @@ Production limitations:
 - Resource-level checks implemented with business APIs.
 
 Phase 3 regression verification: 44 tests passed.
+
+## Phase 4 - Submission and resource visibility
+
+AI assistance:
+
+- Proposed input validation schemas.
+- Drafted provider and member API implementations.
+- Suggested timezone-aware date validation.
+- Proposed transactional submission with audit events.
+- Suggested explicit response schemas.
+- Generated candidate integration and unit tests.
+- Explored alternatives to N+1 queries.
+
+Design improvements:
+
+- Independent member and provider response schemas.
+- Single-statement loading of requests and procedures.
+- Validation errors omit raw submitted input values.
+- API-level timezone boundary testing.
+- Fault injection for audit insertion failures.
+
+Engineering review:
+
+- Verify business requirements against the challenge.
+- Review database query ownership restrictions.
+- Review transaction boundaries.
+- Inspect member responses for internal fields.
+- Review test isolation and actual test results.
+
+Remaining work:
+
+- Reviewer concurrency protection.
+- Clinical decision finalization.
+- Administrative reassignment.
+- Append-only audit protection.
+- Production-oriented error logging and observability.
+- Dedicated test database isolation.
+
+Phase 4 regression verification: 71 tests passed.
