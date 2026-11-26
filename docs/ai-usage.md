@@ -240,3 +240,39 @@ Limitations:
 - Dedicated test database isolation is pending.
 
 Phase 5B regression verification: 105 tests passed.
+
+## Phase 5C - Administrative oversight
+
+AI assistance:
+
+- Proposed administrator API endpoints.
+- Suggested safe reviewer reassignment rules.
+- Generated candidate role and visibility tests.
+- Proposed concurrent reassignment and
+  decision-finalization tests.
+- Suggested SQL aggregation for reviewer workload.
+
+Engineering decisions:
+
+- Use a shared authorization row-locking strategy.
+- Require an administrative reassignment reason.
+- Reject reassignment of finalized requests.
+- Validate target reviewer eligibility.
+- Derive workload counts from current assignments.
+- Keep clinical decision authority separate
+  from administrative authority.
+
+Verification:
+
+Record actual regression results, concurrency
+test results and manual reassignment evidence.
+
+Remaining limitations:
+
+- Direct database immutability protection.
+- Request correlation and support diagnostics.
+- Dedicated test database isolation.
+- Production identity provider integration.
+- Cloud deployment and operational hardening.
+
+Phase 5C regression verification: 140 tests passed.

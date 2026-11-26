@@ -862,3 +862,543 @@ def test_only_reviewer_can_finalize(
     )
 
     assert response.status_code == expected
+
+
+def admin_call(
+    method,
+    path,
+    user_id="admin-001",
+    body=None,
+    raise_errors=True,
+):
+    async def execute():
+        headers = {}
+
+        if user_id is not None:
+            token = issue_demo_token(user_id)
+            headers["Authorization"] = f"Bearer {token}"
+
+        transport = httpx.ASGITransport(
+            app=app,
+            raise_app_exceptions=raise_errors,
+        )
+
+        async with httpx.AsyncClient(
+            transport=transport,
+            base_url="http://test",
+        ) as client:
+            return await client.request(
+                method,
+                path,
+                headers=headers,
+                json=body,
+            )
+
+    return asyncio.run(execute())
+
+
+def reassign(
+    request_id,
+    reviewer_id="reviewer-002",
+    reason="Synthetic workload balancing",
+    raise_errors=True,
+):
+    return admin_call(
+        "POST",
+        f"/v1/admin/requests/{request_id}/reassign",
+        body={
+            "reviewer_id": reviewer_id,
+            "reason": reason,
+        },
+        raise_errors=raise_errors,
+    )
+
+
+def test_admin_visibility_and_audit(
+    create_request,
+    claimed_request,
+):
+    pending_id = create_request(member_id=1)
+    decided_id, ids = claimed_request
+
+    decision = submit_decisions(
+        decided_id,
+        [
+            {
+                "procedure_id": ids[0],
+                "decision": "approved",
+            },
+            {
+                "procedure_id": ids[1],
+                "decision": "denied",
+                "reason": "Synthetic internal denial",
+            },
+        ],
+    )
+
+    assert decision.status_code == 200
+
+    response = admin_call(
+        "GET",
+        "/v1/admin/requests?limit=100",
+    )
+
+    assert response.status_code == 200
+
+    visible_ids = {item["id"] for item in response.json()}
+
+    assert pending_id in visible_ids
+    assert decided_id in visible_ids
+
+    pending = admin_call(
+        "GET",
+        f"/v1/admin/requests/{pending_id}",
+    )
+
+    assert pending.status_code == 200
+    assert pending.json()["reviewer_id"] is None
+
+    detail = admin_call(
+        "GET",
+        f"/v1/admin/requests/{decided_id}",
+    )
+
+    assert detail.status_code == 200
+
+    result = detail.json()
+
+    assert result["status"] == "decided"
+    assert result["outcome"] == "partially_approved"
+    assert result["clinical_note"] is not None
+    assert result["submitted_by"] == "provider-hawaii"
+    assert result["reviewer_id"] == "reviewer-001"
+
+    assert result["procedures"][1]["decision_reason"] == ("Synthetic internal denial")
+
+    history = admin_call(
+        "GET",
+        f"/v1/admin/requests/{decided_id}/audit",
+    )
+
+    assert history.status_code == 200
+
+    events = history.json()
+
+    assert [item["action"] for item in events] == [
+        "submitted",
+        "claimed",
+        "decision_finalized",
+    ]
+
+    assert [item["actor_id"] for item in events] == [
+        "provider-hawaii",
+        "reviewer-001",
+        "reviewer-001",
+    ]
+
+
+def test_reviewer_workload_changes(
+    create_request,
+):
+    request_id = create_request()
+
+    def counts():
+        response = admin_call(
+            "GET",
+            "/v1/admin/reviewer-workload",
+        )
+
+        assert response.status_code == 200
+
+        return {item["reviewer_id"]: item["open_requests"] for item in response.json()}
+
+    before = counts()
+
+    assert claim(request_id).status_code == 200
+
+    claimed = counts()
+
+    assert claimed["reviewer-001"] == (before["reviewer-001"] + 1)
+
+    assert reassign(request_id).status_code == 200
+
+    reassigned = counts()
+
+    assert reassigned["reviewer-001"] == (before["reviewer-001"])
+
+    assert reassigned["reviewer-002"] == (before["reviewer-002"] + 1)
+
+    response = submit_decisions(
+        request_id,
+        approved_decisions(get_procedure_ids(request_id)),
+        user_id="reviewer-002",
+    )
+
+    assert response.status_code == 200
+
+    assert counts() == before
+
+
+@pytest.mark.parametrize(
+    "user_id,expected",
+    [
+        (None, 401),
+        ("member-001", 403),
+        ("provider-east", 403),
+        ("reviewer-001", 403),
+    ],
+)
+@pytest.mark.parametrize(
+    "operation",
+    [
+        "list",
+        "detail",
+        "audit",
+        "reassign",
+        "workload",
+    ],
+)
+def test_admin_endpoints_require_admin_role(
+    claimed_request,
+    user_id,
+    expected,
+    operation,
+):
+    request_id, _ = claimed_request
+
+    base = f"/v1/admin/requests/{request_id}"
+
+    paths = {
+        "list": "/v1/admin/requests",
+        "detail": base,
+        "audit": f"{base}/audit",
+        "reassign": f"{base}/reassign",
+        "workload": "/v1/admin/reviewer-workload",
+    }
+
+    response = admin_call(
+        "POST" if operation == "reassign" else "GET",
+        paths[operation],
+        user_id=user_id,
+        body={
+            "reviewer_id": "reviewer-002",
+            "reason": "Synthetic reassignment",
+        }
+        if operation == "reassign"
+        else None,
+    )
+
+    assert response.status_code == expected
+
+
+def test_admin_reassignment_and_ownership(
+    claimed_request,
+):
+    request_id, ids = claimed_request
+
+    response = reassign(request_id)
+
+    assert response.status_code == 200
+
+    assert response.json() == {
+        "id": request_id,
+        "status": "in_review",
+        "previous_reviewer_id": "reviewer-001",
+        "reviewer_id": "reviewer-002",
+    }
+
+    old_view = api_call(
+        "GET",
+        f"/v1/reviewer/requests/{request_id}",
+        "reviewer-001",
+    )
+
+    assert old_view.status_code == 404
+
+    old_decision = submit_decisions(
+        request_id,
+        approved_decisions(ids),
+        user_id="reviewer-001",
+    )
+
+    assert old_decision.status_code == 404
+
+    new_view = api_call(
+        "GET",
+        f"/v1/reviewer/requests/{request_id}",
+        "reviewer-002",
+    )
+
+    assert new_view.status_code == 200
+    assert new_view.json()["reviewer_id"] == "reviewer-002"
+
+    with SessionLocal() as session:
+        event = session.scalar(
+            select(AuditEvent).where(
+                AuditEvent.request_id == request_id,
+                AuditEvent.action == "reassigned",
+            )
+        )
+
+        assert event is not None
+        assert event.actor_id == "admin-001"
+
+        assert event.details["previous_reviewer_id"] == ("reviewer-001")
+
+        assert event.details["new_reviewer_id"] == ("reviewer-002")
+
+        assert event.details["reason"] == ("Synthetic workload balancing")
+
+    new_decision = submit_decisions(
+        request_id,
+        approved_decisions(ids),
+        user_id="reviewer-002",
+    )
+
+    assert new_decision.status_code == 200
+
+
+@pytest.mark.parametrize(
+    "target",
+    ["unknown-user", "member-001"],
+)
+def test_invalid_reassignment_target(
+    claimed_request,
+    target,
+):
+    request_id, _ = claimed_request
+
+    response = reassign(
+        request_id,
+        reviewer_id=target,
+    )
+
+    assert response.status_code == 422
+    assert response.json()["detail"]["code"] == ("INVALID_REVIEWER")
+
+
+def test_same_reviewer_reassignment_rejected(
+    claimed_request,
+):
+    request_id, _ = claimed_request
+
+    response = reassign(
+        request_id,
+        reviewer_id="reviewer-001",
+    )
+
+    assert response.status_code == 409
+    assert response.json()["detail"]["code"] == ("REVIEWER_ALREADY_ASSIGNED")
+
+
+def test_reassignment_conflict_of_interest(
+    create_request,
+):
+    request_id = create_request(member_id=1)
+
+    assert claim(request_id).status_code == 200
+
+    response = reassign(
+        request_id,
+        reviewer_id="reviewer-002",
+    )
+
+    assert response.status_code == 422
+    assert response.json()["detail"]["code"] == ("REVIEWER_CONFLICT_OF_INTEREST")
+
+    with SessionLocal() as session:
+        request = session.get(
+            AuthorizationRequest,
+            request_id,
+        )
+
+        assert request.reviewer_id == "reviewer-001"
+
+
+def test_pending_request_cannot_be_reassigned(
+    create_request,
+):
+    request_id = create_request()
+
+    response = reassign(request_id)
+
+    assert response.status_code == 409
+
+
+def test_decided_request_cannot_be_reassigned(
+    claimed_request,
+):
+    request_id, ids = claimed_request
+
+    response = submit_decisions(
+        request_id,
+        approved_decisions(ids),
+    )
+
+    assert response.status_code == 200
+
+    denied = reassign(request_id)
+
+    assert denied.status_code == 409
+
+    with SessionLocal() as session:
+        request = session.get(
+            AuthorizationRequest,
+            request_id,
+        )
+
+        assert request.status == "decided"
+        assert request.reviewer_id == "reviewer-001"
+
+
+def test_unknown_request_reassignment(
+    create_request,
+):
+    assert reassign(-1).status_code == 404
+
+
+def test_reassignment_audit_failure_rolls_back(
+    claimed_request,
+    monkeypatch,
+):
+    request_id, _ = claimed_request
+
+    def invalid_audit_event(**kwargs):
+        kwargs["actor_id"] = "nonexistent-user"
+        return AuditEvent(**kwargs)
+
+    monkeypatch.setattr(
+        "app.admin.AuditEvent",
+        invalid_audit_event,
+    )
+
+    response = reassign(
+        request_id,
+        raise_errors=False,
+    )
+
+    assert response.status_code == 500
+
+    with SessionLocal() as session:
+        request = session.get(
+            AuthorizationRequest,
+            request_id,
+        )
+
+        assert request.status == "in_review"
+        assert request.reviewer_id == "reviewer-001"
+
+        events = session.scalars(
+            select(AuditEvent).where(
+                AuditEvent.request_id == request_id,
+                AuditEvent.action == "reassigned",
+            )
+        ).all()
+
+        assert len(events) == 0
+
+
+def test_concurrent_reassignment_and_finalization(
+    claimed_request,
+):
+    request_id, ids = claimed_request
+
+    barrier = Barrier(2, timeout=10)
+
+    def finalize():
+        barrier.wait()
+
+        return submit_decisions(
+            request_id,
+            approved_decisions(ids),
+        )
+
+    def transfer():
+        barrier.wait()
+
+        return reassign(request_id)
+
+    with ThreadPoolExecutor(max_workers=2) as executor:
+        decision_future = executor.submit(finalize)
+        transfer_future = executor.submit(transfer)
+
+        decision = decision_future.result(timeout=20)
+        reassignment = transfer_future.result(timeout=20)
+
+    statuses = (
+        decision.status_code,
+        reassignment.status_code,
+    )
+
+    assert statuses in {
+        (200, 409),
+        (404, 200),
+    }
+
+    with SessionLocal() as session:
+        request = session.get(
+            AuthorizationRequest,
+            request_id,
+        )
+
+        actions = session.scalars(
+            select(AuditEvent.action)
+            .where(AuditEvent.request_id == request_id)
+            .order_by(AuditEvent.id)
+        ).all()
+
+        if decision.status_code == 200:
+            assert request.status == "decided"
+            assert request.reviewer_id == "reviewer-001"
+
+            assert actions.count("decision_finalized") == 1
+            assert "reassigned" not in actions
+
+        else:
+            assert request.status == "in_review"
+            assert request.reviewer_id == "reviewer-002"
+
+            assert actions.count("reassigned") == 1
+            assert "decision_finalized" not in actions
+
+            for procedure_id in ids:
+                procedure = session.get(
+                    AuthorizationProcedure,
+                    procedure_id,
+                )
+
+                assert procedure.decision == "pending"
+
+
+@pytest.mark.parametrize(
+    "reason",
+    [None, " \t "],
+)
+def test_reassignment_requires_reason(
+    claimed_request,
+    reason,
+):
+    request_id, _ = claimed_request
+
+    response = reassign(
+        request_id,
+        reason=reason,
+    )
+
+    assert response.status_code == 422
+
+
+def test_unknown_admin_request_details(
+    create_request,
+):
+    for path in (
+        "/v1/admin/requests/-1",
+        "/v1/admin/requests/-1/audit",
+    ):
+        assert (
+            admin_call(
+                "GET",
+                path,
+            ).status_code
+            == 404
+        )

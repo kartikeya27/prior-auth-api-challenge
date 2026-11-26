@@ -2,6 +2,7 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
+from app.admin import router as admin_router
 from app.identity import router as identity_router
 from app.member import router as member_router
 from app.provider import router as provider_router
@@ -47,3 +48,5 @@ app.include_router(member_router)
 app.include_router(reviewer_router)
 
 app.include_router(decision_router)
+
+app.include_router(admin_router)
