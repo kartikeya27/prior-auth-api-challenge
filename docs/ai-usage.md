@@ -209,3 +209,34 @@ Remaining limitations:
 - Final decision workflow is not implemented yet.
 - Administrative reassignment remains pending.
 - Dedicated test database isolation remains pending.
+
+## Phase 5B - Atomic decision finalization
+
+AI assistance:
+
+- Proposed decision input and response schemas.
+- Drafted reviewer detail and finalization endpoints.
+- Suggested exact procedure-set validation.
+- Proposed concurrency and fault-injection tests.
+
+Engineering decisions:
+
+- Finalize all procedure decisions together.
+- Reuse PostgreSQL authorization row locking.
+- Validate ownership after acquiring the lock.
+- Reject modifications to finalized decisions.
+- Persist decisions and audit records atomically.
+- Keep internal reasoning out of member responses.
+
+Verification:
+
+Record actual regression results, concurrent
+finalization results and manual API demonstration.
+
+Limitations:
+
+- Database-level final decision protection is pending.
+- Administrative reassignment is pending.
+- Dedicated test database isolation is pending.
+
+Phase 5B regression verification: 105 tests passed.
