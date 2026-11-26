@@ -53,3 +53,47 @@ All reference records are fictional.
 
 No actual patient records or clinical information
 are used.
+
+## Phase 2B - Authorization domain
+
+### Procedure units
+
+Procedure units must be between 1 and 30 inclusive.
+
+The business description indicates that values above
+30 are usually a typo. This implementation interprets
+that statement as a hard validation limit.
+
+### Workflow
+
+Requests progress through pending, in_review and
+decided states.
+
+A decided request must have an assigned reviewer
+and decision timestamp.
+
+### Clinical outcome
+
+The overall outcome is derived from individual
+procedure decisions.
+
+Mixed approved and denied procedures produce a
+partially approved outcome.
+
+### Reviewer accountability
+
+Denials require a nonblank reason.
+
+Finalization must update procedure decisions,
+request state and audit history atomically.
+
+### Audit history
+
+Audit events record the actor, request, action,
+timestamp and relevant transition metadata.
+
+Clinical notes must not be copied into general
+application logs.
+
+Database-level append-only protection remains
+a subsequent implementation task.

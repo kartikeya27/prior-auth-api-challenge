@@ -57,3 +57,58 @@ Observed issue:
 Proposed correction:
 - Use HTTPX ASGI transport directly and verify the
   resulting test output.
+
+## Observed issue - Duplicate imports
+
+The AI-generated import-update script was not idempotent.
+Repeated execution introduced duplicate SQLAlchemy imports.
+
+Detection:
+- Ruff reported I001 and F811 violations.
+
+Correction:
+- Removed duplicate imports using Ruff autofix.
+- Verified that all nine database models loaded.
+
+Engineering lesson:
+- Prefer idempotent development scripts.
+- Run static analysis after automated code modifications.
+- Verify generated changes before committing.
+
+## Phase 2B - Engineering verification
+
+AI assistance:
+
+- Proposed authorization domain models.
+- Suggested database integrity constraints.
+- Generated candidate integration tests.
+- Drafted architecture decision documentation.
+
+Observed issue:
+
+The generated integration test used timezone.utc
+instead of the Python 3.11 UTC alias.
+
+Detection:
+
+Ruff reported UP017.
+
+Correction:
+
+Applied Ruff autofix and verified code formatting.
+
+Additional verification:
+
+- PostgreSQL migration applied successfully.
+- Alembic reported no schema drift.
+- Ruff linting and formatting checks passed.
+
+Remaining work:
+
+- Concurrent reviewer ownership.
+- Final decision immutability.
+- API authorization.
+- Append-only audit protection.
+- Isolated test database fixtures.
+
+Regression verification: 25 tests passed.
