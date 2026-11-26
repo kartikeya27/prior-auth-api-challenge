@@ -112,3 +112,35 @@ Remaining work:
 - Isolated test database fixtures.
 
 Regression verification: 25 tests passed.
+
+## Phase 3 - Identity and access control
+
+AI assistance:
+
+- Suggested JWT authentication architecture.
+- Proposed reusable role authorization dependencies.
+- Generated candidate security implementation.
+- Identified negative authentication test scenarios.
+- Drafted the identity architecture decision record.
+
+Engineering decisions:
+
+- Keep token issuance local and development-only.
+- Resolve trusted roles from PostgreSQL.
+- Restrict the accepted signing algorithm.
+- Validate issuer, audience and expiration.
+- Separate authentication from resource authorization.
+
+Verification:
+
+Record actual authentication results, security test
+results and independently reviewed corrections.
+
+Production limitations:
+
+- Simulated identity provider.
+- Shared-secret signing for local demonstration.
+- No production token revocation service.
+- Resource-level checks implemented with business APIs.
+
+Phase 3 regression verification: 44 tests passed.
