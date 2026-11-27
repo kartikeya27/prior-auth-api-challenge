@@ -482,6 +482,33 @@ python -m uvicorn app.main:app \
   --no-access-log
 ```
 
+## End-to-end demonstration
+
+With Docker Compose running and synthetic data seeded,
+activate the local Python environment and execute:
+
+```bash
+python -m scripts.demo_workflow
+```
+
+The demonstration verifies:
+
+- Application liveness and database readiness.
+- Provider authentication and authorization submission.
+- Reviewer claiming and administrative reassignment.
+- Mixed procedure-level approval and denial.
+- Member and provider visibility.
+- Cross-member and cross-practice access restrictions.
+- Complete audit history and actor attribution.
+- Final decision protection.
+
+Each execution creates a new synthetic authorization.
+The resulting record and audit history are preserved
+for inspection.
+
+The script prints verification results without exposing
+bearer tokens.
+
 ## Automated testing
 
 Run the complete isolated regression suite:
