@@ -276,3 +276,33 @@ Remaining limitations:
 - Cloud deployment and operational hardening.
 
 Phase 5C regression verification: 140 tests passed.
+
+## Phase 6A - Support diagnostics and observability
+
+AI assistance:
+
+- Proposed request correlation middleware.
+- Drafted structured logging and safe error handling.
+- Generated candidate diagnostic and privacy tests.
+- Suggested a narrow BLE001 lint suppression.
+- Drafted operational support documentation.
+
+Engineering decisions:
+
+- Generate correlation identifiers server-side.
+- Separate operational logs from business audits.
+- Exclude sensitive clinical payloads and tokens.
+- Log route templates instead of raw resource URLs.
+- Return generic unexpected error responses.
+
+Verified automated results:
+
+- 11 observability tests passed in 0.42 seconds.
+- 151 regression tests passed in 2.78 seconds.
+
+Remaining limitations:
+
+- Centralized production logging.
+- Production monitoring and retention policies.
+- Database-enforced audit integrity.
+- Dedicated test database isolation.
