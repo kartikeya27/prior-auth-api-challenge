@@ -690,25 +690,18 @@ No AWS infrastructure has been provisioned.
 
 See the [AWS deployment guide](docs/deployment/aws.md).
 
-## AI-assisted development
+## AI usage
 
-I used ChatGPT as a development assistant for architecture exploration,
-implementation drafts, database migrations, test generation, debugging,
-and documentation. Generated changes were iteratively validated through
-local execution, PostgreSQL integration tests, static analysis, and CI.
+AI coding tools assisted with design, implementation, migrations,
+tests, debugging, and documentation.
 
-Examples of issues and corrections:
+- Deprecated TestClient usage was replaced with HTTPX ASGITransport.
+- Procedure decisions were flushed before finalizing the parent request
+  to satisfy database immutability rules.
+- Destructive test cleanup was replaced with isolated PostgreSQL databases.
 
-- Replaced deprecated TestClient usage with HTTPX ASGITransport.
-- Made procedure-decision flush ordering explicit before finalizing
-  the parent authorization.
-- Replaced destructive test cleanup with disposable PostgreSQL databases.
-
-Verification includes 178 automated tests, 20 end-to-end workflow checks,
-and successful GitHub Actions executions.
-
-See [AI usage and engineering decisions](docs/ai-usage.md) for the scope
-of assistance, observed mistakes, corrections, and verification.
+Changes were validated through automated tests and CI.
+See [AI usage](docs/ai-usage.md) for details.
 
 ## Limitations and production considerations
 
