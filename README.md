@@ -163,6 +163,9 @@ starting a fresh deployment.
 
 ## API documentation
 
+For external provider integrations, see the
+[Partner API Integration Guide](docs/partner-api-guide.md).
+
 Once the application is running:
 
 | Resource | URL |
