@@ -344,3 +344,50 @@ Remaining limitations:
 - Production backup and recovery verification.
 - Deterministic isolation between committed test cases.
 - Production monitoring and deployment.
+
+## Phase 7A - Containerized application deployment
+
+AI assistance:
+
+- Proposed Dockerfile and Docker Compose configuration.
+- Suggested non-root container execution.
+- Drafted readiness endpoint and integration tests.
+- Suggested filesystem and capability restrictions.
+- Assisted with diagnosing a local port conflict.
+- Drafted container deployment documentation.
+
+Engineering decisions:
+
+- Preserve the existing PostgreSQL database volume.
+- Use an optional Docker Compose API profile.
+- Separate database migrations from API startup.
+- Inject credentials at runtime.
+- Exclude local secrets from Docker image builds.
+- Separate liveness and readiness probes.
+- Retain native Python development support.
+
+Issue encountered:
+
+The Docker API container initially failed to start
+because an existing native Python process occupied
+port 8015.
+
+The existing process was stopped and the Docker
+deployment subsequently became healthy.
+
+Verified results:
+
+- FastAPI and PostgreSQL containers healthy.
+- Liveness and readiness endpoints successful.
+- 166 automated tests passed in 2.76 seconds.
+- Migration downgrade and reapplication successful.
+- Ruff linting and formatting passed.
+- No database schema drift detected.
+
+Remaining limitations:
+
+- Production database permissions.
+- Production identity provider integration.
+- Runtime dependency separation.
+- AWS infrastructure configuration.
+- Automated GitHub Actions verification.

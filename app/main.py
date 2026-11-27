@@ -3,6 +3,7 @@ from fastapi.exceptions import RequestValidationError
 from starlette.exceptions import HTTPException
 
 from app.admin import router as admin_router
+from app.health import router as health_router
 from app.identity import router as identity_router
 from app.member import router as member_router
 from app.observability import (
@@ -44,3 +45,5 @@ app.include_router(member_router)
 app.include_router(reviewer_router)
 app.include_router(decision_router)
 app.include_router(admin_router)
+
+app.include_router(health_router)

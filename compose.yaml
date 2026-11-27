@@ -23,5 +23,48 @@ services:
       timeout: 3s
       retries: 10
 
+  api:
+    profiles:
+      - api
+
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    image: prior-auth-api:local
+
+    environment:
+      DATABASE_URL: "postgresql+psycopg://${POSTGRES_USER:?required}:${POSTGRES_PASSWORD:?required}@db:5432/${POSTGRES_DB:?required}"
+      JWT_SECRET: ${JWT_SECRET:?required}
+
+    ports:
+      - "127.0.0.1:8015:8015"
+
+    depends_on:
+      db:
+        condition: service_healthy
+
+    read_only: true
+
+    tmpfs:
+      - /tmp
+
+    security_opt:
+      - no-new-privileges:true
+
+    cap_drop:
+      - ALL
+
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8015/health/ready', timeout=3).close()"
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
 volumes:
   postgres_data:
