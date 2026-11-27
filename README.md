@@ -692,35 +692,23 @@ See the [AWS deployment guide](docs/deployment/aws.md).
 
 ## AI-assisted development
 
-AI tools were used throughout development for:
+I used ChatGPT as a development assistant for architecture exploration,
+implementation drafts, database migrations, test generation, debugging,
+and documentation. Generated changes were iteratively validated through
+local execution, PostgreSQL integration tests, static analysis, and CI.
 
-- Requirements analysis and architecture exploration.
-- Candidate application code and database migrations.
-- Test generation and negative scenario identification.
-- Security review and debugging.
-- Deployment and documentation assistance.
+Examples of issues and corrections:
 
-AI-generated changes were reviewed and iteratively
-validated through local execution, PostgreSQL tests,
-static analysis and continuous integration.
+- Replaced deprecated TestClient usage with HTTPX ASGITransport.
+- Made procedure-decision flush ordering explicit before finalizing
+  the parent authorization.
+- Replaced destructive test cleanup with disposable PostgreSQL databases.
 
-Examples of observed AI mistakes and corrections:
+Verification includes 178 automated tests, 20 end-to-end workflow checks,
+and successful GitHub Actions executions.
 
-- Non-idempotent import modification introduced
-  duplicate imports. Ruff identified the problem,
-  and the imports were corrected.
-- Generated tests used a deprecated TestClient
-  integration. Tests were changed to HTTPX ASGITransport.
-- Generated code introduced lint violations.
-  The affected code was corrected and retested.
-- Database protection required explicit SQLAlchemy
-  flush ordering before parent request finalization.
-- Destructive test cleanup was replaced with
-  disposable PostgreSQL databases to preserve
-  development records.
-
-See [AI usage and engineering history](docs/ai-usage.md)
-for the detailed record.
+See [AI usage and engineering decisions](docs/ai-usage.md) for the scope
+of assistance, observed mistakes, corrections, and verification.
 
 ## Limitations and production considerations
 
