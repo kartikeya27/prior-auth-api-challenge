@@ -90,6 +90,41 @@ def main() -> int:
                 check=True,
             )
 
+            if os.environ.get("VERIFY_MIGRATIONS") == "1":
+                print(
+                    "Verifying migration downgrade...",
+                    flush=True,
+                )
+
+                subprocess.run(
+                    [
+                        sys.executable,
+                        "-m",
+                        "alembic",
+                        "downgrade",
+                        "-1",
+                    ],
+                    env=environment,
+                    check=True,
+                )
+
+                print(
+                    "Reapplying latest migration...",
+                    flush=True,
+                )
+
+                subprocess.run(
+                    [
+                        sys.executable,
+                        "-m",
+                        "alembic",
+                        "upgrade",
+                        "head",
+                    ],
+                    env=environment,
+                    check=True,
+                )
+
             print(
                 "Loading synthetic reference data...",
                 flush=True,

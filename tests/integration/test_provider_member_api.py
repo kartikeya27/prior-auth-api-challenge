@@ -351,16 +351,12 @@ def test_member_response_hides_internal_data(
     request_id = created.json()["id"]
 
     # Simulate a completed review in test data.
-    # The real reviewer workflow comes in Phase 5.
+    # Isolate member response privacy from reviewer API behavior.
     with database() as session, session.begin():
         request = session.get(
             AuthorizationRequest,
             request_id,
         )
-
-        request.status = "decided"
-        request.reviewer_id = "reviewer-001"
-        request.decided_at = datetime.now(UTC)
 
         items = list(
             session.scalars(
@@ -373,6 +369,13 @@ def test_member_response_hides_internal_data(
         items[0].decision = "approved"
         items[1].decision = "denied"
         items[1].decision_reason = "Internal test reason"
+
+        # Persist procedure decisions before finalization.
+        session.flush()
+
+        request.status = "decided"
+        request.reviewer_id = "reviewer-001"
+        request.decided_at = datetime.now(UTC)
 
     response = api_call(
         "GET",

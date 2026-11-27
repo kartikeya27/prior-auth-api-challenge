@@ -6,7 +6,7 @@ from threading import Barrier
 
 import httpx
 import pytest
-from sqlalchemy import delete, select
+from sqlalchemy import select
 
 from app import reviewer
 from app.database import SessionLocal
@@ -25,8 +25,6 @@ def create_request(monkeypatch):
         "JWT_SECRET",
         secrets.token_hex(32),
     )
-
-    created_ids = []
 
     def create(member_id=2):
         practice_id = 1 if member_id == 1 else 2
@@ -67,29 +65,10 @@ def create_request(monkeypatch):
 
             request_id = request.id
 
-        created_ids.append(request_id)
-
         return request_id
 
-    try:
-        yield create
-
-    finally:
-        if created_ids:
-            with SessionLocal.begin() as session:
-                for model in (
-                    AuditEvent,
-                    AuthorizationProcedure,
-                ):
-                    session.execute(
-                        delete(model).where(model.request_id.in_(created_ids))
-                    )
-
-                session.execute(
-                    delete(AuthorizationRequest).where(
-                        AuthorizationRequest.id.in_(created_ids)
-                    )
-                )
+    # The isolated test runner drops the entire database.
+    yield create
 
 
 def api_call(

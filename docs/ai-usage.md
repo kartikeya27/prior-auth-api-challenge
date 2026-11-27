@@ -306,3 +306,41 @@ Remaining limitations:
 - Production monitoring and retention policies.
 - Database-enforced audit integrity.
 - Dedicated test database isolation.
+
+## Phase 6B - Database integrity and isolated testing
+
+AI assistance:
+
+- Proposed disposable PostgreSQL test databases.
+- Drafted database safety guards.
+- Suggested PostgreSQL immutability triggers.
+- Identified SQLAlchemy flush-order requirements.
+- Generated candidate direct SQL integrity tests.
+- Proposed migration downgrade and upgrade testing.
+
+Engineering decisions:
+
+- Preserve persistent development records.
+- Isolate automated integration testing.
+- Protect audit history from ordinary SQL mutations.
+- Protect finalized authorizations and procedures.
+- Persist procedure decisions before finalization.
+- Preserve atomic transaction behavior.
+
+Verified results:
+
+- Initial isolated regression: 151 tests passed.
+- Database integrity tests: 12 passed in 0.19 seconds.
+- Complete regression: 163 tests passed in 2.52 seconds.
+- Migration downgrade and reapplication succeeded.
+- Post-migration regression: 163 passed in 2.85 seconds.
+- Temporary database cleanup succeeded.
+- Ruff linting passed.
+
+Remaining limitations:
+
+- Least-privilege production database roles.
+- Privileged administrator tampering.
+- Production backup and recovery verification.
+- Deterministic isolation between committed test cases.
+- Production monitoring and deployment.

@@ -251,6 +251,9 @@ def finalize_decision(
             procedure.decision = decision.decision
             procedure.decision_reason = decision.reason
 
+        # Persist child decisions before finalizing the parent.
+        session.flush()
+
         request.status = "decided"
         request.decided_at = datetime.now(UTC)
 
