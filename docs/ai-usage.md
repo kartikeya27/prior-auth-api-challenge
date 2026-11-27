@@ -427,3 +427,43 @@ Remaining limitations:
 - Container operating-system vulnerability scanning.
 - Production database permission separation.
 - AWS infrastructure deployment verification.
+
+## Phase 7C - AWS deployment readiness
+
+AI assistance:
+
+- Reviewed application database access requirements.
+- Proposed column-level PostgreSQL permissions.
+- Drafted restricted-role workflow tests.
+- Drafted independent database login verification.
+- Identified the TestClient deprecation warning.
+- Suggested replacing TestClient with ASGITransport.
+- Identified a remaining SIM117 lint violation.
+- Drafted AWS deployment and security documentation.
+- Proposed an AWS-specific certificate bundle image.
+
+Engineering decisions:
+
+- Separate runtime and migration credentials.
+- Prevent application access to schema ownership.
+- Preserve existing authorization workflows.
+- Test permissions using disposable databases.
+- Retain the existing local development environment.
+- Avoid provisioning unnecessary paid AWS resources.
+
+Verified results:
+
+- 11 restricted database permission tests passed.
+- Independent database login test passed.
+- 178 automated tests passed in 2.91 seconds.
+- Migration round-trip verification passed.
+- No deprecation warnings reported.
+
+Limitations:
+
+- Local Docker uses development credentials.
+- AWS infrastructure is not provisioned.
+- Production identity integration remains outstanding.
+- RDS connectivity and production TLS are unverified.
+- Full production security and compliance are outside
+  the verified scope.
