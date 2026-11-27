@@ -391,3 +391,39 @@ Remaining limitations:
 - Runtime dependency separation.
 - AWS infrastructure configuration.
 - Automated GitHub Actions verification.
+
+## Phase 7B - Continuous integration
+
+AI assistance:
+
+- Drafted GitHub Actions workflow configuration.
+- Recommended isolated PostgreSQL execution.
+- Proposed temporary credential generation.
+- Drafted container authentication smoke tests.
+- Suggested container runtime security assertions.
+- Recommended Python dependency vulnerability auditing.
+
+Engineering decisions:
+
+- Reuse the existing integration test runner.
+- Run migration verification automatically.
+- Use blocking quality gates.
+- Restrict repository permissions.
+- Avoid persistent CI credentials.
+- Clean up disposable CI resources.
+- Separate continuous integration from deployment.
+
+Verified results:
+
+- First GitHub Actions workflow succeeded.
+- Commit: e054426.
+- Workflow duration: 1 minute and 53 seconds.
+- Independent GitHub-hosted execution successful.
+- Previous local regression: 166 passing tests.
+
+Remaining limitations:
+
+- Immutable GitHub Actions version pinning.
+- Container operating-system vulnerability scanning.
+- Production database permission separation.
+- AWS infrastructure deployment verification.
