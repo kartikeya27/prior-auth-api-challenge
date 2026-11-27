@@ -327,37 +327,3 @@ Verify certificate availability and runtime user:
 
 The cloud image build and RDS TLS connectivity
 must be verified before deployment.
-
-## Building the AWS-specific container
-
-The repository includes deploy/aws/Dockerfile.
-
-Build the base image with the target architecture.
-
-Use a temporary build directory containing only
-the AWS Dockerfile and public RDS CA bundle.
-
-    TLS_CONTEXT=$(mktemp -d)
-
-    cp deploy/aws/Dockerfile "$TLS_CONTEXT/Dockerfile"
-
-    curl --fail --silent --show-error --location \
-      https://truststore.pki.rds.amazonaws.com/global/global-bundle.pem \
-      --output "$TLS_CONTEXT/global-bundle.pem"
-
-    docker build --platform linux/arm64 \
-      -t prior-auth-api:aws "$TLS_CONTEXT"
-
-    rm -rf "$TLS_CONTEXT"
-
-Use a local Docker builder that can access the
-previously built prior-auth-api:local image.
-
-Verify certificate availability and runtime user:
-
-    docker run --rm --entrypoint python \
-      prior-auth-api:aws \
-      -c "import os; from pathlib import Path; assert os.getuid() == 10001; assert Path('/etc/rds/global-bundle.pem').stat().st_size > 0; print('PASS')"
-
-The cloud image build and RDS TLS connectivity
-must be verified before deployment.

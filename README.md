@@ -762,3 +762,7 @@ the entire synthetic database volume.
 The original requirements are preserved in
 [Challenge Requirements](docs/challenge-requirements.md).
 
+
+## Requirements traceability
+
+See [Requirements Traceability](docs/requirements-traceability.md) for implementation and verification coverage.
